@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudio de Mercado · Redes, CCTV y Cómputo · SECOP</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase/2.39.0/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root {
+    --fondo: #0c1117;
+    --fondo-elevado: #131a23;
+    --fondo-card: #161e29;
+    --tinta: #f3f1e9;
+    --tinta-suave: #a9b3bd;
+    --linea: #2a3543;
+    --linea-fuerte: #3c4a5c;
+    --oro: #e0a72e;
+    --oro-fuerte: #f4c75a;
+    --esmeralda: #3fa66e;
+    --esmeralda-fondo: rgba(63, 166, 110, 0.14);
+    --ambar: #e0a72e;
+    --ambar-fondo: rgba(224, 167, 46, 0.14);
+    --rojo: #e2674f;
+    --rojo-fondo: rgba(226, 103, 79, 0.14);
+    --mono: "IBM Plex Mono", "Courier New", monospace;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --sans: "Inter", -apple-system, "Segoe UI", sans-serif;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700;8..60,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--fondo);
+    background-image:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(224,167,46,0.10), transparent),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(63,166,110,0.07), transparent);
+    color: var(--tinta);
+    font-family: var(--sans);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .encabezado {
+    border-bottom: 1px solid var(--linea-fuerte);
+    padding: 32px 24px 24px;
+    background: var(--fondo-elevado);
+    position: relative;
+  }
+  .encabezado::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--oro) 0%, var(--oro) 8%, transparent 8%);
+  }
+
+  .encabezado-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .marca-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--oro-fuerte);
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+
+  .marca-titulo {
+    font-family: var(--serif);
+    font-size: clamp(24px, 3.6vw, 40px);
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--tinta);
+    white-space: nowrap;
+  }
+
+  .marca-sub {
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--tinta-suave);
+    margin: 10px 0 0;
+    max-width: 540px;
+    line-height: 1.5;
+  }
+
+  .sello-fuente {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--tinta-suave);
+    line-height: 1.7;
+    border-left: 1px solid var(--linea-fuerte);
+    padding-left: 20px;
+  }
+  .sello-fuente strong { color: var(--oro-fuerte); display:block; font-size: 13px; font-weight: 600; }
+
+  .contenedor {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+
+  /* ---- Resumen ---- */
+  .resumen {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--linea-fuerte);
+    border: 1px solid var(--linea-fuerte);
+    margin-bottom: 28px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .resumen-celda {
+    background: var(--fondo-card);
+    padding: 22px 22px;
+  }
+  .resumen-num {
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--oro-fuerte);
+  }
+  .resumen-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+    margin-top: 8px;
+  }
+
+  /* ---- Filtros ---- */
+  .panel-filtros {
+    background: var(--fondo-card);
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    padding: 22px;
+    margin-bottom: 24px;
+  }
+  .panel-filtros-titulo {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--oro-fuerte);
+    margin: 0 0 16px;
+    font-weight: 600;
+  }
+  .filtros-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 0.8fr 1.2fr 1fr;
+    gap: 16px;
+  }
+  .campo label {
+    display: block;
+    font-size: 12px;
+    color: var(--tinta-suave);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .campo input, .campo select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--linea-fuerte);
+    background: var(--fondo-elevado);
+    color: var(--tinta);
+    font-family: var(--sans);
+    font-size: 15px;
+    border-radius: 5px;
+  }
+  .campo input::placeholder { color: #5c6b7a; }
+  .campo input:focus, .campo select:focus {
+    outline: none;
+    border-color: var(--oro);
+    box-shadow: 0 0 0 3px rgba(224,167,46,0.18);
+  }
+  .campo select option { background: var(--fondo-elevado); color: var(--tinta); }
+  .filtros-acciones {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  button.limpiar {
+    background: none;
+    border: 1px solid var(--linea-fuerte);
+    color: var(--tinta-suave);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-family: var(--sans);
+  }
+  button.limpiar:hover { color: var(--oro-fuerte); border-color: var(--oro); }
+
+  .conteo-resultado {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--esmeralda);
+    font-weight: 600;
+  }
+
+  /* ---- Tabla ---- */
+  .zona-tabla {
+    background: var(--fondo-card);
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    overflow: hidden;
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  thead th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--oro-fuerte);
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--linea-fuerte);
+    white-space: nowrap;
+    background: var(--fondo-elevado);
+    position: sticky;
+    top: 0;
+    font-weight: 600;
+  }
+  tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--linea);
+    vertical-align: top;
+    color: var(--tinta);
+  }
+  tbody tr:hover { background: rgba(224,167,46,0.05); }
+  td.entidad { font-weight: 600; min-width: 200px; color: var(--tinta); }
+  td.descripcion { max-width: 340px; color: var(--tinta-suave); line-height: 1.5; }
+  td.valor { font-family: var(--mono); text-align: right; white-space: nowrap; color: var(--oro-fuerte); font-weight: 600; font-size: 14px; }
+  td.codigo { font-family: var(--mono); font-size: 12.5px; color: var(--tinta-suave); }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+    font-weight: 600;
+  }
+  .badge-seleccionado { background: var(--esmeralda-fondo); color: var(--esmeralda); }
+  .badge-publicado, .badge-evaluacion, .badge-abierto { background: var(--ambar-fondo); color: var(--ambar); }
+  .badge-cancelado { background: var(--rojo-fondo); color: var(--rojo); }
+  a.ver-proceso {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--oro-fuerte);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--oro);
+    font-weight: 600;
+  }
+  a.ver-proceso:hover { color: var(--esmeralda); border-color: var(--esmeralda); }
+
+  .estado-vacio, .estado-carga {
+    padding: 70px 20px;
+    text-align: center;
+    color: var(--tinta-suave);
+    font-family: var(--serif);
+    font-size: 17px;
+  }
+  .estado-vacio span, .estado-carga span {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--oro-fuerte);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .pie {
+    max-width: 1180px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #5c6b7a;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 860px) {
+    .resumen { grid-template-columns: repeat(2, 1fr); }
+    .filtros-grid { grid-template-columns: 1fr 1fr; }
+    .sello-fuente { display: none; }
+    td.descripcion { max-width: 220px; }
+  }
+  @media (max-width: 540px) {
+    .filtros-grid { grid-template-columns: 1fr; }
+  }
+  .badge-fuente {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .badge-fuente-1 { background: rgba(63,166,110,0.16); color: var(--esmeralda); }
+  .badge-fuente-2 { background: rgba(224,167,46,0.16); color: var(--oro-fuerte); }
+
+  .panel-descarga {
+    background: var(--fondo-card);
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .panel-descarga-izq {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .panel-descarga-titulo {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--oro-fuerte);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .alcance-select {
+    padding: 8px 10px;
+    border: 1px solid var(--linea-fuerte);
+    background: var(--fondo-elevado);
+    color: var(--tinta);
+    font-family: var(--sans);
+    font-size: 13px;
+    border-radius: 5px;
+  }
+  .panel-descarga-botones { display: flex; gap: 10px; }
+  .btn-descarga {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: opacity 0.15s;
+  }
+  .btn-descarga:hover { opacity: 0.85; }
+  .btn-excel { background: var(--esmeralda); color: #0c1117; }
+  .btn-pdf { background: var(--oro); color: #0c1117; }
+  @media (max-width: 700px) {
+    .panel-descarga { flex-direction: column; align-items: stretch; }
+    .panel-descarga-botones { justify-content: stretch; }
+    .btn-descarga { flex: 1; justify-content: center; }
+  }
+  @media (max-width: 480px) {
+    .marca-titulo { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<header class="encabezado">
+  <div class="encabezado-inner">
+    <div>
+      <p class="marca-eyebrow">Estudio de Mercado &mdash; Contratación Pública</p>
+      <h1 class="marca-titulo">Redes, CCTV y Cómputo</h1>
+      <p class="marca-sub">Procesos adjudicados en SECOP I y SECOP II con clasificación de seguridad, vigilancia, redes de datos y telefonía IP. 2025&ndash;2026.</p>
+    </div>
+    <div class="sello-fuente">
+      <strong>Fuente</strong>
+      datos.gov.co &middot; SECOP I y II<br>
+      Filtro verificado manualmente<br>
+      Actualizado manualmente
+    </div>
+  </div>
+</header>
+
+<main class="contenedor">
+
+  <section class="resumen" id="resumen">
+    <div class="resumen-celda">
+      <div class="resumen-num" id="num-total">&mdash;</div>
+      <div class="resumen-label">Procesos en la base</div>
+    </div>
+    <div class="resumen-celda">
+      <div class="resumen-num" id="num-departamentos">&mdash;</div>
+      <div class="resumen-label">Departamentos</div>
+    </div>
+    <div class="resumen-celda">
+      <div class="resumen-num" id="num-valor-total">&mdash;</div>
+      <div class="resumen-label">Valor total adjudicado</div>
+    </div>
+    <div class="resumen-celda">
+      <div class="resumen-num" id="num-valor-promedio">&mdash;</div>
+      <div class="resumen-label">Valor promedio</div>
+    </div>
+  </section>
+
+  <section class="panel-filtros">
+    <p class="panel-filtros-titulo">Filtrar procesos</p>
+    <div class="filtros-grid">
+      <div class="campo">
+        <label for="f-texto">Buscar por entidad o descripción</label>
+        <input type="text" id="f-texto" placeholder="Ej: cámaras, cableado, municipio...">
+      </div>
+      <div class="campo">
+        <label for="f-departamento">Departamento</label>
+        <select id="f-departamento"><option value="">Todos</option></select>
+      </div>
+      <div class="campo">
+        <label for="f-fuente">Fuente</label>
+        <select id="f-fuente">
+          <option value="">Todas</option>
+          <option value="SECOP I">SECOP I</option>
+          <option value="SECOP II">SECOP II</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="f-unspsc">Clasificación / UNSPSC</label>
+        <select id="f-unspsc"><option value="">Todas</option></select>
+      </div>
+      <div class="campo">
+        <label for="f-estado">Estado del proceso</label>
+        <select id="f-estado"><option value="">Todos</option></select>
+      </div>
+    </div>
+    <div class="filtros-acciones">
+      <button class="limpiar" id="btn-limpiar">Limpiar filtros</button>
+      <span class="conteo-resultado" id="conteo-resultado"></span>
+    </div>
+  </section>
+
+  <section class="panel-descarga">
+    <div class="panel-descarga-izq">
+      <span class="panel-descarga-titulo">Descargar reporte</span>
+      <select id="alcance-descarga" class="alcance-select">
+        <option value="filtrados">Solo resultados filtrados</option>
+        <option value="todos">Todos los registros (243)</option>
+      </select>
+    </div>
+    <div class="panel-descarga-botones">
+      <button class="btn-descarga btn-excel" id="btn-excel">&#8595; Excel (CSV)</button>
+      <button class="btn-descarga btn-pdf" id="btn-pdf">&#8595; PDF</button>
+    </div>
+  </section>
+
+  <section class="zona-tabla">
+    <table id="tabla-procesos">
+      <thead>
+        <tr>
+          <th>Entidad</th>
+          <th>Fuente</th>
+          <th>Departamento</th>
+          <th>Descripción del proceso</th>
+          <th>UNSPSC / Clase</th>
+          <th>Proveedor</th>
+          <th>Estado</th>
+          <th style="text-align:right">Valor adjudicado</th>
+          <th>Ver</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-tabla">
+        <tr><td colspan="9"><div class="estado-carga"><span>Cargando</span>Consultando los procesos en la base de datos&hellip;</div></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<p class="pie">
+  <span>Estudio de Mercado SECOP &middot; Solo lectura</span>
+  <span id="hora-actualizacion"></span>
+</p>
+
+<script>
+  // ---- Conexion a Supabase (lectura publica, anon key) ----
+  const SUPABASE_URL = "https://ffcepeqlexiuhcffxroo.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmY2VwZXFsZXhpdWhjZmZ4cm9vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1MTc0MjIsImV4cCI6MjA5ODA5MzQyMn0.fMHiv9WI4pExDP7ZUzmKmcW5_FGMfksz1JVDnUw-apE";
+
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let TODOS_LOS_DATOS = [];
+  let RESULTADOS_FILTRADOS_ACTUALES = [];
+
+  function formatoMoneda(valor) {
+    if (valor === null || valor === undefined) return "&mdash;";
+    return "$" + Number(valor).toLocaleString("es-CO");
+  }
+
+  function badgeEstado(estado) {
+    if (!estado) return "";
+    const clave = estado.toLowerCase();
+    let clase = "badge-publicado";
+    if (clave.includes("selecciona")) clase = "badge-seleccionado";
+    else if (clave.includes("cancel")) clase = "badge-cancelado";
+    return `<span class="badge ${clase}">${estado}</span>`;
+  }
+
+  function poblarSelect(id, valores) {
+    const select = document.getElementById(id);
+    valores.forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+  }
+
+  function actualizarResumen(filas) {
+    document.getElementById("num-total").textContent = filas.length;
+    const departamentos = new Set(filas.map(f => f.departamento).filter(Boolean));
+    document.getElementById("num-departamentos").textContent = departamentos.size;
+
+    const valores = filas.map(f => Number(f.valor_adjudicado)).filter(v => !isNaN(v) && v > 0);
+    const total = valores.reduce((a, b) => a + b, 0);
+    const promedio = valores.length ? total / valores.length : 0;
+
+    document.getElementById("num-valor-total").textContent =
+      total >= 1e9 ? "$" + (total / 1e9).toFixed(1) + "M" : formatoMoneda(total);
+    document.getElementById("num-valor-promedio").textContent = formatoMoneda(Math.round(promedio));
+  }
+
+  function pintarTabla(filas) {
+    const cuerpo = document.getElementById("cuerpo-tabla");
+    document.getElementById("conteo-resultado").textContent =
+      filas.length + (filas.length === 1 ? " resultado" : " resultados");
+
+    if (filas.length === 0) {
+      cuerpo.innerHTML = `<tr><td colspan="9"><div class="estado-vacio"><span>Sin coincidencias</span>Ningún proceso cumple estos filtros. Intenta ampliar la búsqueda.</div></td></tr>`;
+      return;
+    }
+
+    cuerpo.innerHTML = filas.map(f => {
+      let url = "";
+      try {
+        if (f.url_proceso) {
+          if (f.url_proceso.trim().startsWith("{")) {
+            // Formato SECOP II: JSON con clave 'url'
+            const parsed = JSON.parse(f.url_proceso.replace(/'/g, '"'));
+            url = parsed.url || "";
+          } else if (f.url_proceso.startsWith("http")) {
+            // Formato SECOP I: texto simple con el link directo
+            url = f.url_proceso;
+          }
+        }
+      } catch (e) { url = ""; }
+
+      const claseFuente = f.fuente === "SECOP I" ? "badge-fuente-1" : "badge-fuente-2";
+
+      return `
+        <tr>
+          <td class="entidad">${f.entidad || "&mdash;"}</td>
+          <td><span class="badge-fuente ${claseFuente}">${f.fuente || "&mdash;"}</span></td>
+          <td>${f.departamento || "&mdash;"}</td>
+          <td class="descripcion">${(f.descripcion || "").slice(0, 160)}${(f.descripcion || "").length > 160 ? "&hellip;" : ""}</td>
+          <td class="codigo">${f.unspsc || "&mdash;"}</td>
+          <td>${f.proveedor || "&mdash;"}</td>
+          <td>${badgeEstado(f.estado)}</td>
+          <td class="valor">${formatoMoneda(f.valor_adjudicado)}</td>
+          <td>${url ? `<a class="ver-proceso" href="${url}" target="_blank" rel="noopener">Ver &rarr;</a>` : "&mdash;"}</td>
+        </tr>`;
+    }).join("");
+  }
+
+  function aplicarFiltros() {
+    const texto = document.getElementById("f-texto").value.toLowerCase().trim();
+    const departamento = document.getElementById("f-departamento").value;
+    const fuente = document.getElementById("f-fuente").value;
+    const unspsc = document.getElementById("f-unspsc").value;
+    const estado = document.getElementById("f-estado").value;
+
+    let resultado = TODOS_LOS_DATOS.filter(f => {
+      if (departamento && f.departamento !== departamento) return false;
+      if (fuente && f.fuente !== fuente) return false;
+      if (unspsc && f.unspsc !== unspsc) return false;
+      if (estado && f.estado !== estado) return false;
+      if (texto) {
+        const campo = ((f.entidad || "") + " " + (f.descripcion || "")).toLowerCase();
+        if (!campo.includes(texto)) return false;
+      }
+      return true;
+    });
+
+    actualizarResumen(resultado);
+    pintarTabla(resultado);
+    RESULTADOS_FILTRADOS_ACTUALES = resultado;
+  }
+
+  async function cargarDatos() {
+    const { data, error } = await db.from("procesos_secop").select("*").order("valor_adjudicado", { ascending: false });
+
+    if (error) {
+      document.getElementById("cuerpo-tabla").innerHTML =
+        `<tr><td colspan="9"><div class="estado-vacio"><span>Error de conexión</span>No se pudieron cargar los datos. Verifica tu conexión a internet.</div></td></tr>`;
+      console.error(error);
+      return;
+    }
+
+    TODOS_LOS_DATOS = data;
+
+    const departamentos = [...new Set(data.map(f => f.departamento).filter(Boolean))].sort();
+    const codigos = [...new Set(data.map(f => f.unspsc).filter(Boolean))].sort();
+    const estados = [...new Set(data.map(f => f.estado).filter(Boolean))].sort();
+
+    poblarSelect("f-departamento", departamentos);
+    poblarSelect("f-unspsc", codigos);
+    poblarSelect("f-estado", estados);
+
+    actualizarResumen(data);
+    pintarTabla(data);
+    RESULTADOS_FILTRADOS_ACTUALES = data;
+
+    document.getElementById("hora-actualizacion").textContent =
+      "Consultado " + new Date().toLocaleString("es-CO");
+  }
+
+  document.getElementById("f-texto").addEventListener("input", aplicarFiltros);
+  document.getElementById("f-departamento").addEventListener("change", aplicarFiltros);
+  document.getElementById("f-fuente").addEventListener("change", aplicarFiltros);
+  document.getElementById("f-unspsc").addEventListener("change", aplicarFiltros);
+  document.getElementById("f-estado").addEventListener("change", aplicarFiltros);
+  document.getElementById("btn-limpiar").addEventListener("click", () => {
+    document.getElementById("f-texto").value = "";
+    document.getElementById("f-departamento").value = "";
+    document.getElementById("f-fuente").value = "";
+    document.getElementById("f-unspsc").value = "";
+    document.getElementById("f-estado").value = "";
+    aplicarFiltros();
+  });
+
+  function obtenerUrlLimpia(urlProceso) {
+    try {
+      if (urlProceso) {
+        if (urlProceso.trim().startsWith("{")) {
+          const parsed = JSON.parse(urlProceso.replace(/'/g, '"'));
+          return parsed.url || "";
+        } else if (urlProceso.startsWith("http")) {
+          return urlProceso;
+        }
+      }
+    } catch (e) { return ""; }
+    return "";
+  }
+
+  function obtenerDatosParaDescarga() {
+    const alcance = document.getElementById("alcance-descarga").value;
+    return alcance === "todos" ? TODOS_LOS_DATOS : RESULTADOS_FILTRADOS_ACTUALES;
+  }
+
+  function descargarCSV() {
+    const filas = obtenerDatosParaDescarga();
+    if (filas.length === 0) { alert("No hay registros para descargar con estos filtros."); return; }
+
+    const encabezados = ["Entidad", "Departamento", "Ciudad", "Descripcion", "UNSPSC", "Proveedor", "Estado", "Precio base", "Valor adjudicado", "URL proceso"];
+    const filasCSV = filas.map(f => [
+      f.entidad || "", f.departamento || "", f.ciudad || "",
+      (f.descripcion || "").replace(/"/g, "'"),
+      f.unspsc || "", f.proveedor || "", f.estado || "",
+      f.precio_base || "", f.valor_adjudicado || "",
+      obtenerUrlLimpia(f.url_proceso)
+    ]);
+
+    let contenido = "\uFEFF" + encabezados.join(";") + "\n";
+    contenido += filasCSV.map(fila =>
+      fila.map(campo => `"${String(campo).replace(/"/g, '""')}"`).join(";")
+    ).join("\n");
+
+    const blob = new Blob([contenido], { type: "text/csv;charset=utf-8;" });
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = `estudio_mercado_secop_${new Date().toISOString().slice(0,10)}.csv`;
+    enlace.click();
+  }
+
+  function descargarPDF() {
+    const filas = obtenerDatosParaDescarga();
+    if (filas.length === 0) { alert("No hay registros para descargar con estos filtros."); return; }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text("Estudio de Mercado · Redes, CCTV y Cómputo", 30, 32);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(100);
+    doc.text(`Procesos SECOP II · 2025-2026 · Generado el ${new Date().toLocaleDateString("es-CO")} · ${filas.length} registros`, 30, 48);
+
+    const valores = filas.map(f => Number(f.valor_adjudicado)).filter(v => !isNaN(v) && v > 0);
+    const total = valores.reduce((a, b) => a + b, 0);
+    doc.text(`Valor total adjudicado en este reporte: $${total.toLocaleString("es-CO")}`, 30, 60);
+
+    const filasTabla = filas.map(f => [
+      f.entidad || "-",
+      f.departamento || "-",
+      (f.descripcion || "-").slice(0, 70),
+      f.unspsc || "-",
+      f.proveedor || "-",
+      f.estado || "-",
+      f.valor_adjudicado ? "$" + Number(f.valor_adjudicado).toLocaleString("es-CO") : "-"
+    ]);
+
+    doc.autoTable({
+      head: [["Entidad", "Departamento", "Descripción", "UNSPSC", "Proveedor", "Estado", "Valor adjudicado"]],
+      body: filasTabla,
+      startY: 72,
+      styles: { fontSize: 7.5, cellPadding: 4 },
+      headStyles: { fillColor: [12, 17, 23], textColor: [224, 167, 46] },
+      alternateRowStyles: { fillColor: [246, 244, 238] },
+      columnStyles: { 6: { halign: "right" } },
+      margin: { left: 30, right: 30 },
+    });
+
+    doc.save(`estudio_mercado_secop_${new Date().toISOString().slice(0,10)}.pdf`);
+  }
+
+  document.getElementById("btn-excel").addEventListener("click", descargarCSV);
+  document.getElementById("btn-pdf").addEventListener("click", descargarPDF);
+
+  cargarDatos();
+</script>
+
+</body>
+</html>
