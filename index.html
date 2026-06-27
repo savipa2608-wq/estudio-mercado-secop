@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Estudio de Mercado · Redes, CCTV y Cómputo · SECOP</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase/2.39.0/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
@@ -508,6 +508,12 @@
   const SUPABASE_URL = "https://ffcepeqlexiuhcffxroo.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmY2VwZXFsZXhpdWhjZmZ4cm9vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1MTc0MjIsImV4cCI6MjA5ODA5MzQyMn0.fMHiv9WI4pExDP7ZUzmKmcW5_FGMfksz1JVDnUw-apE";
 
+  if (typeof supabase === "undefined") {
+    document.getElementById("cuerpo-tabla").innerHTML =
+      `<tr><td colspan="9"><div class="estado-vacio"><span>Error de carga</span>No se pudo cargar la librería de conexión. Verifica tu conexión a internet y recarga la página.</div></td></tr>`;
+    throw new Error("La libreria de Supabase no se cargo correctamente.");
+  }
+
   const { createClient } = supabase;
   const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -548,7 +554,7 @@
     const promedio = valores.length ? total / valores.length : 0;
 
     document.getElementById("num-valor-total").textContent =
-      total >= 1e9 ? "$" + (total / 1e9).toFixed(1) + "M" : formatoMoneda(total);
+      total >= 1e9 ? "$" + (total / 1e9).toFixed(1) + " mil M" : formatoMoneda(total);
     document.getElementById("num-valor-promedio").textContent = formatoMoneda(Math.round(promedio));
   }
 
